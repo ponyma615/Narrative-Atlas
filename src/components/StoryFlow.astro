@@ -1,0 +1,192 @@
+---
+interface Props {
+  title: string;
+  start: string;
+  tracks: [string, string][][];
+  end?: string;
+  loop?: string;
+}
+
+const { title, start, tracks, end, loop } = Astro.props;
+---
+
+<figure class="story-flow">
+  <figcaption>{title}</figcaption>
+  <div class:list={['diagram', { cycle: loop }]}>
+    <div class="junction">{start}</div>
+    <div class:list={['tracks', { fork: tracks.length === 2, join: end }]}>
+      {tracks.map((track) => (
+        <div class="track-steps">
+          {track.map(([label, detail]) => (
+            <div class="step">
+              <strong>{label}</strong>
+              <span>{detail}</span>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+    {end && <div class="junction">{end}</div>}
+    {loop && <div class="return">{loop}</div>}
+  </div>
+</figure>
+
+<style>
+  figure {
+    margin: 28px 0;
+    padding: 20px;
+    background: var(--wash);
+    border-radius: 12px;
+    line-height: 1.55;
+    text-align: center;
+    font-size: 15px;
+  }
+  figcaption {
+    text-align: left;
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 18px;
+  }
+  .diagram {
+    position: relative;
+    --gap: 24px;
+    --wire: color-mix(in srgb, var(--green) 68%, var(--paper));
+  }
+  .junction, .return {
+    position: relative;
+    width: fit-content;
+    max-width: 86%;
+    margin: auto;
+    padding: 9px 16px;
+    background: var(--tint);
+    border: 1px solid var(--wire);
+    color: var(--green);
+    border-radius: 8px;
+    font-weight: 700;
+  }
+  .tracks {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    padding-top: var(--gap);
+  }
+  .track-steps {
+    display: grid;
+    grid-auto-rows: 1fr;
+    gap: var(--gap);
+    padding: 0 6px;
+  }
+  .step {
+    position: relative;
+    display: grid;
+    align-content: center;
+    padding: 10px;
+    background: var(--surface);
+    border-radius: 7px;
+  }
+  figcaption, .step, .junction, .return {
+    text-wrap: balance;
+  }
+  .step span {
+    color: var(--sub);
+    margin-top: 3px;
+    font-size: 0.94em;
+  }
+  .step::before, .step::after, .junction::before, .return::before, .return::after,
+  .fork::before, .join::after, .join .track-steps::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+  }
+  .step::before, .return::before, .junction::before {
+    height: var(--gap);
+    bottom: 100%;
+    border-left: 1px solid var(--wire);
+  }
+  .step::after, .return::after {
+    bottom: 100%;
+    transform: translateX(-3.5px);
+    border: 4px solid transparent;
+    border-top: 6px solid var(--wire);
+    border-bottom: 0;
+  }
+  .fork, .join {
+    --split: 14px;
+  }
+  .fork {
+    margin-top: var(--split);
+  }
+  .fork::before, .fork.join::after {
+    width: 50%;
+    left: 25%;
+    top: 0;
+    border-top: 1px solid var(--wire);
+  }
+  .junction:first-child::before {
+    top: 100%;
+    height: 15px;
+  }
+  .join {
+    padding-bottom: 18px;
+    margin-bottom: var(--split);
+  }
+  .fork.join::after {
+    top: 100%;
+  }
+  .join .track-steps {
+    position: relative;
+  }
+  .join .track-steps::after {
+    height: 18px;
+    top: 100%;
+    border-left: 1px solid var(--wire);
+  }
+  .join + .junction::before {
+    height: var(--split, 14px);
+  }
+  .cycle {
+    padding-right: 20px;
+  }
+  .cycle::before {
+    content: '';
+    position: absolute;
+    top: 22px;
+    bottom: 22px;
+    right: 0;
+    width: 50%;
+    border: 1px solid var(--wire);
+    border-left: none;
+    border-radius: 0 10px 10px 0;
+  }
+  .cycle .junction:first-child::after {
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: 100%;
+    border: 5px solid transparent;
+    border-right: 7px solid var(--wire);
+    border-left: 0;
+  }
+  .return {
+    margin-top: var(--gap);
+  }
+  @media (max-width: 540px) {
+    figure {
+      padding: 14px 8px;
+      font-size: 14px;
+    }
+    .track-steps {
+      padding: 0 3px;
+    }
+    .step {
+      padding: 9px 6px;
+    }
+    .cycle {
+      padding-right: 13px;
+    }
+    figcaption {
+      padding-inline: 5px;
+    }
+  }
+</style>

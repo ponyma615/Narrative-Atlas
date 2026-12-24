@@ -1,0 +1,391 @@
+---
+import { getCollection, render } from 'astro:content';
+import {
+  Search,
+  Moon,
+  Sun,
+  Bookmark,
+  SlidersHorizontal,
+  ArrowUpDown,
+  ArrowRight,
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  Check,
+  ExternalLink,
+  Sparkle,
+  BookOpen,
+  Menu,
+  ChevronDown,
+} from '@lucide/astro';
+import { articleKinds, collections, designFocuses, methods, subjects } from '../library';
+import '../style.css';
+import searchCode from '../search.js?raw';
+import clientCode from '../client.js?raw';
+
+const entries = (await getCollection('articles')).sort(
+  (a, b) => b.data.date.localeCompare(a.data.date) || a.data.order - b.data.order,
+);
+const catalog = await Promise.all(
+  entries.map(async (entry) => {
+    const { Content, headings } = await render(entry);
+    const readingText = (entry.body ?? '')
+      .replace(/^import .*$/gm, '')
+      .replace(/\]\((?:https?:\/\/|#\/)[^)]+\)/g, ']')
+      .replace(/<\/?[a-z][^>]*>/g, '')
+      .replace(/\s/g, '');
+    const minutes = Math.max(1, Math.ceil(readingText.length / 350));
+    return { ...entry.data, id: entry.id, Content, headings, minutes };
+  }),
+);
+const featured = catalog.filter((a) => a.featured).sort((a, b) => a.featured! - b.featured!);
+const games = [...new Map(catalog.filter((item) => item.game).map((item) => [item.game, item])).values()];
+function related(id: string) {
+  const theme = collections.find((c) => c.ids.includes(id));
+  if (theme) return theme.ids.filter((other) => other !== id);
+  const current = catalog.find((a) => a.id === id)!;
+  return catalog
+    .filter(
+      (a) =>
+        a.id !== id && ((a.game && a.game === current.game) || a.topics.some((t) => current.topics.includes(t))),
+    )
+    .slice(0, 3)
+    .map((a) => a.id);
+}
+const kinds = articleKinds.filter((kind) => catalog.some((a) => a.kind === kind));
+const facets = [
+  ['focus', '设计议题', designFocuses.filter((v) => catalog.some((a) => a.focus === v))],
+] as const;
+const filters = [
+  ['methods', '叙事手段', methods.filter((v) => catalog.some((a) => a.methods.includes(v)))],
+  ['topics', '涉及领域', subjects.filter((t) => catalog.some((a) => a.topics.includes(t)))],
+  ['format', '取材方式', [...new Set(catalog.flatMap((a) => (a.format ? [a.format] : [])))]],
+  ['genres', '游戏类型', [...new Set(catalog.flatMap((a) => a.genres))]],
+  ['source', '资料来源', [...new Set(catalog.map((a) => a.source))]],
+  ['year', '资料年份', [...new Set(catalog.map((a) => a.year))].sort().reverse()],
+] as const;
+const searchIndex = catalog.map(({ Content, headings, refs, ...info }) => info);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Narrative Atlas · 游戏叙事设计知识库</title>
+    <meta name="description" content="从游戏作品出发，研究角色、世界、任务与玩法如何讲故事。" />
+    <link rel="icon" href="./mark.svg" />
+    <script is:inline>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('atlas.theme') || 'light';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <header class="mast">
+      <div class="wrap flex items-center">
+        <a class="brand" href="#/">
+          <img src="./mark.svg" alt="" />
+          Narrative Atlas
+        </a>
+        <nav aria-label="主导航">
+          <a href="#/" data-page="home">
+            知识库
+          </a>
+          <a href="#/games" data-page="games">
+            游戏索引
+          </a>
+          <a href="#/topics" data-page="topics">
+            专题阅读
+          </a>
+          <a href="#/saved" data-page="saved">
+            我的收藏
+          </a>
+        </nav>
+        <div class="tools flex items-center">
+          <label class="search">
+            <Search size={18} />
+            <input
+              type="search"
+              placeholder="搜索文章、游戏、概念"
+              aria-label="搜索文章、游戏、概念"
+              autocomplete="off"
+            />
+            <kbd>Ctrl K</kbd>
+          </label>
+          <button id="theme" class="icon" aria-label="切换明暗主题" title="切换明暗主题">
+            <Moon size={21} />
+            <Sun size={21} />
+          </button>
+          <button id="menu" class="icon" aria-label="展开导航" aria-expanded="false">
+            <Menu />
+          </button>
+        </div>
+      </div>
+      <div id="progress"></div>
+    </header>
+    <main class="wrap">
+      <section class="hero" aria-label="编辑精选">
+        {featured.map((a, i) => (
+          <a class="slide" href={'#/article/' + a.id} hidden={i > 0}>
+            <img
+              alt=""
+              src={'./art/' + a.id + '.jpg'}
+              style={'object-position:' + a.position}
+              fetchpriority={i === 0 ? 'high' : 'auto'}
+            />
+            <div class="feature-copy">
+              <div class="eyebrow">
+                <Sparkle size={17} fill="currentColor" />
+                编辑精选<span></span>
+                <small>{a.focus}</small>
+              </div>
+              <h1>
+                {a.headline?.map((line) => (
+                  <span>{line}</span>
+                ))}
+              </h1>
+              <p>{a.summary}</p>
+              <span class="read">
+                阅读全文 <ArrowRight size={17} />
+              </span>
+            </div>
+          </a>
+        ))}
+        <div class="slider flex items-center">
+          <span id="slide-no">01</span>
+          <span class="track">
+            <i></i>
+          </span>
+          <span>{String(featured.length).padStart(2, '0')}</span>
+          <button aria-label="上一张" class="icon">
+            <ChevronLeft size={19} />
+          </button>
+          <button aria-label="下一张" class="icon">
+            <ChevronRight size={19} />
+          </button>
+        </div>
+      </section>
+      <section id="intro" hidden>
+        <button class="back">
+          <ArrowLeft size={17} /> <span></span>
+        </button>
+        <h1></h1>
+        <p></p>
+      </section>
+      <section id="directory" hidden>
+        <div id="game-grid" class="grid-layout">
+          {games.map((a) => (
+            <a class="directory-card" href={'#/game/' + a.id}>
+              <img src={'./art/' + a.id + '.jpg'} style={'object-position:' + a.position} alt="" />
+              <h2>{a.game}</h2>
+              <p>{a.english}</p>
+            </a>
+          ))}
+        </div>
+        <div id="topic-grid" class="grid-layout">
+          {collections.map((c, i) => (
+            <a class="directory-card" href={'#/topic/' + i}>
+              <img src={'./art/' + (c.cover ?? c.ids[0]) + '.jpg'} alt="" />
+              <h2>{c.title}</h2>
+              <p>{c.intro}</p>
+              <span>
+                {c.ids.length} 篇文章 <ArrowRight size={16} />
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+      <section id="library">
+        <div class="bar">
+          <div class="tabs" role="group" aria-label="文章类型">
+            {['', ...kinds].map((kind) => (
+              <button data-field="kind" data-value={kind} aria-pressed={kind === ''}>
+                {kind || '全部文章'}<small></small>
+              </button>
+            ))}
+          </div>
+          <div class="options flex items-center">
+            <button id="filter" aria-expanded="false" aria-controls="filters">
+              <SlidersHorizontal size={16} />
+              更多筛选<span></span>
+            </button>
+            <label class="sort">
+              <ArrowUpDown size={16} />
+              <select aria-label="排序方式">
+                <option value="recent">最新收录</option>
+                <option value="oldest">最早收录</option>
+                <option value="year">资料年份</option>
+                <option value="length">阅读时长</option>
+                <option value="match" hidden>
+                  相关程度
+                </option>
+              </select>
+              <ChevronDown size={14} />
+            </label>
+          </div>
+        </div>
+        {([['facets', facets], ['filters', filters]] as const).map(([id, groups]) => (
+          <div id={id} hidden={id === 'filters'}>
+            {groups.map(([field, name, values]) => values.length > 0 && (
+              <div class="facet" role="group" aria-label={name + '，可多选'}>
+                <strong>{name}</strong>
+                <div>
+                  {values.map((v) => (
+                    <button data-field={field} data-value={v} aria-pressed="false">{v}</button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+        <div id="feedback" hidden>
+          <span aria-live="polite"></span>
+          <div id="applied"></div>
+          <button id="clear">清除筛选</button>
+        </div>
+        <div id="cards" class="grid-layout">
+          {catalog.map((a) => (
+            <article class="card" data-id={a.id}>
+              <a href={'#/article/' + a.id}>
+                <div class="cover">
+                  {a.game ? (
+                    <img alt="" src={'./art/' + a.id + '.jpg'} style={'object-position:' + a.position} />
+                  ) : (
+                    <div class="term-cover" lang="en">{a.term}</div>
+                  )}
+                </div>
+                <div class="details">
+                  <div class="meta">
+                    <span class="focus-label" data-focus-label={a.focus}>{a.focus}</span>
+                    <span class="concept">{a.tags[0] ?? a.topics[0]}</span>
+                    <span class="time">
+                      <Clock3 size={14} />
+                      {a.minutes} 分钟
+                    </span>
+                  </div>
+                  <h2>{a.title}</h2>
+                  <p>{a.summary}</p>
+                  <div class="byline">
+                    {a.kind} <span>·</span>
+                    {a.source} <span>·</span> {a.year}
+                    <span class="viewed" hidden>
+                      <Check size={15} />
+                      已读
+                    </span>
+                  </div>
+                </div>
+              </a>
+              <button class="save icon" data-save={a.id} aria-label={'收藏 ' + a.title}>
+                <Bookmark size={18} />
+              </button>
+            </article>
+          ))}
+        </div>
+        <div id="empty" hidden>
+          <BookOpen size={36} />
+          <h2></h2>
+          <button class="back">
+            <span>查看全部文章</span> <ArrowRight size={16} />
+          </button>
+        </div>
+      </section>
+      {catalog.map(({ Content, ...a }) => (
+        <article hidden class="reader" id={'read-' + a.id}>
+          <div class="reader-top flex justify-between items-center">
+            <button class="back">
+              <ArrowLeft size={17} />
+              返回
+            </button>
+            <button class="save" data-save={a.id}>
+              <Bookmark size={18} />
+              <span>收藏</span>
+            </button>
+          </div>
+          <div class="reader-layout">
+            <aside class="toc">
+              <h3>文章目录</h3>
+              <button class="toc-toggle" aria-expanded="false" aria-controls={'toc-' + a.id}>
+                文章目录 <ChevronDown size={16} />
+              </button>
+              <div id={'toc-' + a.id} class="toc-items">
+                {a.headings
+                  .filter((h) => h.depth === 2)
+                  .map((h) => (
+                    <button data-jump={h.slug}>{h.text}</button>
+                  ))}
+                <button data-jump="references">参考资料</button>
+              </div>
+            </aside>
+            <div class="column">
+              <div class="meta">
+                <a class="focus-label" data-focus-label={a.focus} href={'#/search/' + encodeURIComponent(a.focus)}>{a.focus}</a>
+                {a.kind} · {a.minutes} 分钟阅读
+              </div>
+              <h1>{a.title}</h1>
+              <p class="summary">{a.summary}</p>
+              {a.game && <img
+                class="banner"
+                src={'./art/' + a.id + '.jpg'}
+                alt={a.game}
+                style={'object-position:' + a.position}
+              />}
+              <div class="prose">
+                <Content />
+              </div>
+              <section class="refs" data-section="references">
+                <h2>参考资料</h2>
+                {a.refs.map((ref) => (
+                  <a href={ref.url} target="_blank" rel="noopener noreferrer">
+                    {ref.name}
+                    <ExternalLink size={15} />
+                  </a>
+                ))}
+                {a.steam && <a
+                  href={'https://store.steampowered.com/app/' + a.steam + '/'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  题图来源 · {a.english} / Steam <ExternalLink size={15} />
+                </a>}
+              </section>
+            </div>
+            <aside class="context">
+              {a.game && <>
+                <h3>关联游戏</h3>
+                <a href={'#/game/' + a.id}>{a.game}</a>
+              </>}
+              {a.methods.length > 0 && <>
+                <h3>叙事手段</h3>
+                <div class="chips">
+                  {a.methods.map((method) => (
+                    <a href={'#/search/' + encodeURIComponent(method)}>{method}</a>
+                  ))}
+                </div>
+              </>}
+              <h3>设计概念</h3>
+              <div class="chips">
+                {a.tags.map((tag) => (
+                  <a href={'#/search/' + encodeURIComponent(tag)}>{tag}</a>
+                ))}
+              </div>
+              {related(a.id).length > 0 && <h3>延伸阅读</h3>}
+              {related(a.id).map((id) => (
+                <a href={'#/article/' + id}>{catalog.find((item) => item.id === id)?.title}</a>
+              ))}
+            </aside>
+          </div>
+        </article>
+      ))}
+    </main>
+    <footer class="wrap">
+      <span>Narrative Atlas</span> 游戏叙事设计知识库 <button>返回顶部 ↑</button>
+    </footer>
+    <script is:inline define:vars={{ searchIndex, collections }}>
+      window.atlas = { searchIndex, collections };
+    </script>
+    <script is:inline set:html={searchCode}></script>
+    <script is:inline set:html={clientCode}></script>
+  </body>
+</html>

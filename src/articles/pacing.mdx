@@ -1,0 +1,88 @@
+---
+title: "玩家随时能打断故事，设计师还能控制什么？"
+summary: "一句提议说到哪儿就可以停？一场没来得及演的争执，什么时候应该彻底放弃？"
+term: "Narrative Pacing"
+kind: "叙事理论"
+focus: "玩法反馈"
+methods: ["对白与旁白","状态追踪"]
+format: "多源综合"
+topics: ["对话与文本","剧情设计","叙事制作"]
+tags: ["叙事节奏","对白中断","情绪曲线","对话时机","非线性叙事"]
+questions: ["如何控制玩家自由探索时的叙事节奏","角色说话被打断了怎么接上","怎样避免对白抢话","玩家随时能打断故事设计师还能控制什么","怎么控制剧情节奏"]
+source: "开发复盘"
+year: 2008
+date: "2026-12-23"
+order: 5
+refs:
+  - name: "Michael Mateas 与 Andrew Stern · Writing Façade（2008）· §3.5、§4.2–4.3、§4.6、§4.7.2"
+    url: "https://electronicbookreview.com/publications/writing-facade-a-case-study-in-procedural-authorship/"
+  - name: "Michael Mateas 与 Andrew Stern · Façade: An Experiment in Building a Fully-Realized Interactive Drama（GDC 2003）· 第 14–15 页"
+    url: "https://faculty.cc.gatech.edu/~isbell/reading/papers/MateasSternGDC03.pdf#page=14"
+---
+
+import StoryFlow from '../components/StoryFlow.astro'
+
+<div class="case-lead">
+  <strong>玩家能决定什么时候插话。设计师仍然能决定一句话最少要说到哪儿，一场戏最晚还适合在哪儿演，以及插话之后该由谁接着说。</strong>
+  <p>把故事按原顺序一段段补完，很容易出现一种尴尬。玩家已经把话题带到了离婚，主人还在坚持介绍晚上的酒水。</p>
+</div>
+
+## 控制节奏，为什么不能只看时长？
+
+**同样十秒钟，发生在玩家开口之前是铺垫，发生在他发问之后就可能成了等待。** 互动叙事多了一位能随时提出要求的人，作者需要给他留出真正能改变场面的时机。
+
+《Façade》是一部允许玩家自由打字插话的互动剧。你到一对夫妻家做客，主人想表现得一切如常，气氛却越来越紧张。丈夫提议调一杯马提尼，顺便夸耀手艺，妻子听了便挖苦他。整段表演同时承担两件事。客人得知道现在可以点酒，夫妻之间的嫌隙也得有机会露出来。
+
+编剧在制作示例里希望每小段表演尽量控制在五秒以内，最长约十秒。这里值得借鉴的是**拆在哪里**。一段话缩短一半，若最重要的信息仍在最后一个词里，玩家一插话，整段还是得重来。
+
+[作者的对白拆分示例 · §4.1–4.2](https://electronicbookreview.com/publications/writing-facade-a-case-study-in-procedural-authorship/#:~:text=Our%20example%20will%20be)
+
+## 玩家插话，原来那句还要补吗？
+
+**只补下一句成立所需要、刚才又没说出来的意思。** 作者把一段表演中“要点已经说到”的位置称作 gist point。判断它的位置有个简单办法，先听下一位角色准备怎样接话。
+
+<StoryFlow
+  title="同一句提议，两种打断策略 · 依据作者的写作示例"
+  start="丈夫准备提议喝马提尼，接着夸耀调酒手艺"
+  tracks={[
+    [
+      ['允许当场打断', '假如酒名还没说出口，先处理玩家的插话'],
+      ['需要回来补一句', '把话题带回酒水，用短句重新提出建议']
+    ],
+    [
+      ['开头几秒暂缓打断', '先让丈夫说出马提尼，再回应玩家'],
+      ['可以略去后两句', '这次听不到丈夫自夸和妻子的挖苦']
+    ]
+  ]}
+  end="提议已经说出口，客人有了可以接受或拒绝的对象"
+/>
+
+左边是作者介绍的一般恢复办法，右边是他们给这句提议写的具体处理。两边各付一笔成本。立即回应，编剧就得多准备一句回来时能用的话。等主人把酒名说完，省了补写，玩家却要等一会儿才听到回应。
+
+还有一笔容易漏算的代价。每次被省下的都是玩笑、迟疑和挖苦，谈话仍然通顺，人物却会变薄。**假如妻子的挖苦是玩家唯一能听出夫妻不和的地方，它就应当算进必须保留的信息。** 判断的依据是后文还指望玩家知道什么。
+
+[中断后如何恢复 · §3.5](https://electronicbookreview.com/publications/writing-facade-a-case-study-in-procedural-authorship/#:~:text=If%20at%20the%20time%20of%20interruption) · [调酒对白具体写法 · §4.7.2](https://electronicbookreview.com/publications/writing-facade-a-case-study-in-procedural-authorship/#:~:text=This%20means%20that%20if%20the%20player%20speaks)
+
+## 一场戏错过了，什么时候应该放弃？
+
+**当人物已经失去做这件事的理由，就让这场戏退出。** 哪怕玩家从没听过调酒的笑话，这一晚也可能已经过了讲它的时机。
+
+团队设计了不同的紧张程度。气氛尚可，丈夫有心思炫耀调酒。关系更僵时，妻子可以借这个话题揭他的短。等两人彻底吵起来，丈夫连招待客人的心思都没了，调酒这场戏就失去出场资格。
+
+从整晚的结构看，作者先给场景写明前提，再由系统从符合条件的场景里，结合期望的紧张程度挑选下一场。这样，玩家可以改变争吵的起因，作者依然可以安排冲突怎样逐步升级。那条张力曲线描述的是创作者的安排，玩家此刻感到紧张还是好笑，还得另做观察。
+
+[情绪如何影响场景资格 · §4.3](https://electronicbookreview.com/publications/writing-facade-a-case-study-in-procedural-authorship/#:~:text=Once%20the%20tension%20has%20reached) · [场景筛选与张力曲线 · 第 14–15 页](https://faculty.cc.gatech.edu/~isbell/reading/papers/MateasSternGDC03.pdf#page=14)
+
+## 玩家想换话题，角色为什么还要绕回来？
+
+**回到旧话题也能表现人物的意图，前提是玩家看得出他在回避什么。** 作者就讨论过客人在调酒时突然提起离婚的情况。丈夫可以匆忙把这句话压下去，神情变了，又继续提议喝酒。晚些时候夫妻冲突爆发，刚才那句话还有机会被翻出来。
+
+同样是把酒继续调完，若丈夫毫无反应，玩家很难判断他究竟听没听到。若他显得紧张，玩家这次插话至少撞到了一个痛处。但如果每个重要话题都被这样敷衍过去，玩家能左右谈话的范围还是很小。这正是作者在复盘里承认的取舍。
+
+[作者对即时回应和延后影响的讨论 · §4.6](https://electronicbookreview.com/publications/writing-facade-a-case-study-in-procedural-authorship/#:~:text=This%20strategy%2C%20of%20course)
+
+换到没有自由对话的游戏，同一个问题也会出现。《哈迪斯》里，玩家重新出发就可能带回新的战绩。几轮以前那句“又输给他了”的安慰，遇上刚刚获胜的玩家，和在离婚争吵中推销马提尼一样尴尬。**决定一句话还能等多久的，往往是下一件会改变它含义的事。**
+
+[相关案例 · 《哈迪斯》的连败事件](#/article/hades) · [上篇 · 乱序叙事要保住哪些因果关系？](#/article/nonlinear)
+
+> **一句话被打断，查下一句还缺什么。一场戏被推迟，查人物现在还想不想做这件事。** 有时最自然的节奏，来自允许一段写好的内容永远不出现。

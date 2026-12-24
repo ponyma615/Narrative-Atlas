@@ -1,0 +1,97 @@
+---
+title: "反复挑战时，失败从什么时候开始影响故事？"
+summary: "每次战败都能听到新对白。把两次失败的经过对调，回家后听到的话会变吗？"
+term: "Game Time"
+kind: "叙事理论"
+focus: "玩法反馈"
+methods: ["状态追踪","对白与旁白"]
+format: "多源综合"
+topics: ["系统叙事","剧情设计","对话与文本"]
+tags: ["叙事时间","重复游玩","游戏时间","时间循环","死亡反馈","线性叙事"]
+questions: ["当玩家反复失败时故事应该如何利用这种重复","战斗反复叙事线性有什么区别","死后重来怎么推进剧情","肉鸽如何处理不同玩家的进度","重复挑战怎么改变叙事"]
+source: "研究论文"
+year: 2004
+date: "2026-12-23"
+order: 2
+refs:
+  - name: "Jesper Juul · Introduction to Game Time（2004）· Play time and event time、Save games"
+    url: "https://www.jesperjuul.net/text/timetoplay/"
+  - name: "Supergiant Games · Hades FAQ · 玩法与每次逃离的关系"
+    url: "https://www.supergiantgames.com/blog/hades-faq/"
+  - name: "Supergiant Games · 2020 年 3 月 24 日 · 第 043 号补丁，Voice & Narrative"
+    url: "https://www.supergiantgames.com/blog/hades-the-nighty-night-update-patch-notes/"
+  - name: "《哈迪斯》游戏对白 · Hypnos，检索 Autograph（Denperidge 社区整理）"
+    url: "https://github.com/Denperidge/Hades-Dialogues/blob/main/docs/en/Hypnos.txt"
+  - name: "《哈迪斯》游戏对白 · Minotaur，检索 Autograph（Denperidge 社区整理）"
+    url: "https://github.com/Denperidge/Hades-Dialogues/blob/main/docs/en/Minotaur.txt#L182-L187"
+---
+
+import StoryFlow from '../components/StoryFlow.astro'
+
+<div class="case-lead">
+  <strong>每失败一次就放下一段剧情，失败已经影响了讲故事的时间。换一种输法会让角色说出另一件事，失败的经过才开始影响故事的内容。</strong>
+  <p>还有更远的一步。角色记住你上次怎么输的，托你下次见到对手时办件事。于是，下一场重复的战斗多了一个目的。</p>
+</div>
+
+## 读档重来，谁经历过那场失败？
+
+**玩家记得。游戏世界可以只保留后来成功的那一次。** Jesper Juul 把玩家花在操作上的时间和游戏世界里事件经过的时间分开讨论。他用自己玩第一人称射击游戏《半衰期》的经历来解释存档。
+
+他存过许多次盘，同一处也反复读档。把实际玩过的过程画出来，会有许多走不下去的岔路。沿着最后通关的存档回看，主角只走通了一条路。
+
+这已经能产生戏剧效果。玩家第一次推门毫无戒备，第二次在门前停住，提前瞄准。门后的敌人照旧出现，主角也无需开口说自己曾经死在这里。**重试改变了玩家对下一秒的期待，编剧可以把这份记忆留给玩家。**
+
+[Juul 对存档与时间的讨论 · Save games](https://www.jesperjuul.net/text/timetoplay/#:~:text=Save%20games%20are%20manipulations)
+
+## 战斗反复、剧情线性，能利用这种重复吗？
+
+**能。反复回到同一地点，给了作者一个稳定的见面机会。** 哪怕每个玩家都按相同顺序了解一段往事，分几次见面讲完，也能让一次挫败之后有件值得期待的事。
+
+动作肉鸽《哈迪斯》里，王子每次逃离冥府失败，都会回到家中，再次遇见熟人。下面用这个循环比较两种写法。左边是为了说明区别而简化的模型，右边依据游戏里的事件。
+
+<StoryFlow
+  title="同样回家三次，故事需要记住多少？"
+  start="王子又一次战败回家"
+  tracks={[
+    [
+      ['只看第几次回来', '已有两次会面'],
+      ['讲第三段往事', '无论刚才输给谁，内容相同']
+    ],
+    [
+      ['还看这次输给谁', '接待员发现王子败给了自己的偶像'],
+      ['请王子帮忙要签名', '下次见到那位对手，王子有了新差事']
+    ]
+  ]}
+/>
+
+右边这件事依然有固定顺序。接待员先开口，王子才有机会向牛头人讨签名，拿到后才能交差。**线性规定了哪件事必须先发生，战斗经历决定了谁有机会走进这条线。** 两者可以同时成立。
+
+试着把两次败仗的对手互换。左边的第三段往事仍能照讲。右边的请求可能提前，也可能根本没有理由出现。这个比较能看出编剧花在识别对手上的成本买到了什么。
+
+[游戏循环](https://www.supergiantgames.com/blog/hades-faq/) · [接待员的请求](https://github.com/Denperidge/Hades-Dialogues/blob/main/docs/en/Hypnos.txt) · [牛头人的回应](https://github.com/Denperidge/Hades-Dialogues/blob/main/docs/en/Minotaur.txt#L182-L187)
+
+## 为什么记得越多，反而越容易说错话？
+
+**有的经历保留得越久越有用，有的只在眼下成立。** 一段人物往事可以迟些揭晓。安慰一个正在连败的人，如果等到他已经赢了才说，台词本身没错，时机却错了。
+
+《哈迪斯》第 043 号补丁里有三条相邻的改动。左列是公开记录，右列是从它们推导出的排期判断。
+
+| 团队修了什么 | 编排时，什么会让这句话过期？ |
+| --- | --- |
+| 放宽一段回忆的出现条件，让它能早点发生 | 关键在后面的戏什么时候会用到这段往事。 |
+| 部分首领的连败事件满足条件后仍很少出现 | 玩家一旦获胜，眼前的困境就已经改变。 |
+| 因限时挑战的惩罚而死时，接待员漏掉了相应安慰 | 又死了一次以后，“刚才”很容易指向另一件事。 |
+
+补丁能证实团队处理过这些问题。具体哪句台词会抢先、错过以后是否重排，仍需逐项核对游戏脚本。设计上的代价已经很清楚，每加一种记忆，就得决定**何时可以提起，以及从何时起应该闭嘴**。
+
+[第 043 号补丁 · Flashback、losing-streak、Tight Deadline](https://www.supergiantgames.com/blog/hades-the-nighty-night-update-patch-notes/)
+
+## 通关很快的人，少听几段会损失什么？
+
+**要看他漏掉的内容是不是理解后续的前提。** 从未输给牛头人的人，少了一次认识接待员爱好的机会，这可以成为不同玩家各自的经历。倘若后面每个人都要交出那张签名，先前的一次特定失败就变成了主线门槛。
+
+评审一条跨局剧情，可以分别沿着“一次打过”和“反复败在这里”走一遍。前一条路检查后文有没有凭空冒出的约定，后一条路检查每次回去是否还有值得说的变化。两条路线都成立，再决定哪些内容值得为少数人的输法单独写。
+
+[案例拆解 · 《哈迪斯》怎样安排多次回家](#/article/hades)
+
+> **想给失败后的玩家一点期待，可以按顺序讲。想让他觉得角色记得自己，就让不同经历引出不同回应。想让重复本身产生故事，就让上一次留下的事改变下一次出发的理由。**

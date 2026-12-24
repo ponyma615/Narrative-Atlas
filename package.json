@@ -1,0 +1,19 @@
+{
+  "name": "narrative-atlas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "astro build",
+    "dev": "astro dev",
+    "preview": "astro preview",
+    "collect": "node scripts/collect.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.3",
+    "fast-xml-parser": "^5.12.1",
+    "@lucide/astro": "^1.95.0",
+    "tailwindcss": "^4.3.5"
+  }
+}
