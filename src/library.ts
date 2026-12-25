@@ -45,4 +45,10 @@ export const collections = [
     intro: '从邻居的问候、家里的旧物和同伴的等待，看玩家怎样对一个角色产生牵挂。',
     ids: ['parasocial', 'home', 'journey'],
   },
+  {
+    title: '涌现叙事与动态角色',
+    cover: 'shadowwar',
+    intro: '从接受狼化的猎人、死里逃生的宿敌和一位谋反的叔叔，看玩家的选择怎么改变角色的经历。',
+    ids: ['wildermyth', 'shadowwar', 'emergence'],
+  },
 ];

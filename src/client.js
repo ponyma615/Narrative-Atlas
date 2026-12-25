@@ -28,6 +28,13 @@
   }
   const saved = read('saved'),
     seen = read('read');
+  // The casting guide is now part of the Wildermyth case study.
+  for (const [name, ids] of [['saved', saved], ['read', seen]]) {
+    if (ids.delete('casting')) {
+      ids.add('wildermyth');
+      store(name, JSON.stringify([...ids]));
+    }
+  }
   function paintSaved() {
     for (const b of all('[data-save]')) {
       const id = b.dataset.save,
@@ -199,6 +206,10 @@
       key = decodeURIComponent(raw[1] || '');
     } catch {
       key = '';
+    }
+    if ((page === 'article' || page === 'game') && key === 'casting') {
+      key = 'wildermyth';
+      history.replaceState(null, '', '#/' + page + '/' + key);
     }
     const item = articles.find((a) => a.id === key);
     const topic = collections[key];
